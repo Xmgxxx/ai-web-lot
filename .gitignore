@@ -1,0 +1,35 @@
+# 敏感配置（永不入库；只提交 .env.example）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node / 前端
+node_modules/
+dist/
+.vite/
+*.local
+
+# 日志、本地数据、备份
+logs/
+*.log
+data/
+backups/
+
+# IDE / 系统
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
