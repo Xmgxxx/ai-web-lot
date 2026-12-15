@@ -6,7 +6,27 @@
 
 ---
 
-## 2026-12-15 · M0 方案阶段（草案）
+## 2026-12-15 · 方案确认与接入准备（v0.2）
+
+- **阶段**：M0 方案阶段（待 Docker 安装决定）。
+- **用户确认**：
+  - 路线 A 自研。
+  - 设备原生支持 MQTT，10 台以内，上报间隔 1–10 秒/参数；真实设备接入前用模拟器；当前 WiFi 定位，后期 GPS。
+  - 网络：移动随身 WiFi，电脑与设备连同一 WiFi，电脑可上外网；地图用在线瓦片。
+- **本机环境检查（只读）**：
+  - Windows 可选功能 WSL、VirtualMachinePlatform、Hyper-V 均未启用；`wsl.exe` 为旧版 inbox，无 Linux 发行版；虚拟化固件已开启。安装 Docker Desktop 需先启用 WSL2 相关功能并重启一次。
+  - 当前 WLAN：`192.168.0.78`，网关 `192.168.0.1`。随身 WiFi 下需固定服务器 IP，并验证客户端隔离与防火墙“专用网络”放行。
+- **Git / GitHub 检查（未改动全局配置）**：
+  - 全局配置：`user.name=Wumaoyingbi`、`user.email=2113174142@qq.com`；`credential.helper=manager-core`（系统级另有 `manager`）；`credential.https://gitee.com.provider=generic`；Windows 凭据管理器已有 `git:https://gitee.com` 条目。凭据按主机保存，后续配置 GitHub 不会覆盖 Gitee 凭据。
+  - `.gitconfig` 已备份到 `C:\Users\Administrator\.gitconfig.bak-20261215`（不含密码/令牌）。
+  - 截图显示 GitHub 仓库实际为 `Xmgxxx/ai-web-lot`（Public）；API 查询 `ai-web-iot` 返回 404、`ai-web-lot` 返回 200，待确认仓库名。
+  - 连通性：`api.github.com` 正常（200），但 `github.com` HTTPS 与 `git ls-remote` 当前 TLS 握手失败，推送前需排查（代理 / SSH over 443 等）。
+- **文档更新**：方案升至 v0.2；时序表改为按报文一行的 JSONB 宽表（最坏 10 条/秒 ≈ 86.4 万行/天），原始遥测默认保留 30 天；补充 WiFi 定位/GPS 字段、随身 WiFi 部署与 GitHub 接入说明；待确认项更新。
+- **待办**：等待用户决定是否安装 Docker Desktop + WSL2；确认仓库名与 GitHub 认证方式；随后进入 M0。
+
+---
+
+## 2026-12-15 · M0 方案阶段（草案，v0.1）
 
 - **目标**：调研开源方案，结合现有电脑与局域网条件，给出平台功能规划、技术架构、实施路线与文档/版本管理规范；不写业务代码。
 - **完成内容**：
