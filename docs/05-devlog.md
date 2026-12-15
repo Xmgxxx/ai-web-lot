@@ -6,6 +6,15 @@
 
 ---
 
+## 2026-12-15 · 虚拟化功能重置（第 2 步：已重新启用，待重启）
+
+- 第 1 次重启后确认 `HypervisorPlatform`、`VirtualMachinePlatform`、`Microsoft-Hyper-V-All` 均为 Disabled。
+- 已重新启用三个功能（`/all /norestart`），退出码 0 / 3010 / 3010；当前状态均为 Enabled，`RebootPending=True`。
+- 功能重置后 `vmbus\Parameters\Winsock` 键仍在；`HelperDllName` 已恢复为 `REG_EXPAND_SZ`、数据 `%SystemRoot%\System32\wshhyperv.dll`；Winsock 目录仍为 14 条含 `Hyper-V RAW`。
+- **待办**：用户重启 #2 → 复测 AF_HYPERV → 启动 Docker Desktop → `hello-world` 验证；若仍失败，再评估 Windows 就地修复升级或替代方案。
+
+---
+
 ## 2026-12-15 · 虚拟化功能重置（第 1 步：已禁用，待重启）
 
 - **重启后复测**：AF_HYPERV Socket 仍失败（`WSAEAFNOSUPPORT`）；Winsock 目录 14 条含 `Hyper-V RAW`，`vmbus\Parameters\Winsock\HelperDllName` 已生效；PowerShell 进程创建 Socket 后仅加载 `mswsock.dll`，未加载 `wshhyperv.dll`。hvsocket.sys、hvsocketcontrol.sys、vmbusr.sys 均已加载，Hyper-V RAW 目录条目与正常系统导出比对仅 1 个字节差异（偏移 296，位于协议名缓冲区，无影响）。
