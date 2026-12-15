@@ -6,6 +6,16 @@
 
 ---
 
+## 2026-12-15 · 新线索：腾讯电脑管家/加速器内核驱动可能拦截 AF_HYPERV
+
+- 按用户要求继续排查 WSL2；已核对系统版本（Win10 企业版 22H2 19045）、CPU 虚拟化、WSL/VMP/Hyper-V 功能、WSL 3.0.5 默认版本 2 均满足；报错为 `0x8007273f`（AF_HYPERV 本地 Socket 创建失败），并非豆包清单中的 `0x80370102` / `0x8007019e`。
+- 已为 Store 版 WSL 执行 `WSCSetApplicationCategory`（wsl.exe 等预设 `PermittedLspCategories=0x80000000`）；`wsl --install -d Ubuntu` 因当前 Clash 为直连模式无法访问 raw.githubusercontent.com（`WININET_E_CANNOT_CONNECT`），尚未到建 VM 阶段。
+- 检查已加载内核驱动：发现腾讯电脑管家/加速器组件 `TAOAcceleratorEx64_ev.sys`、`TAOKernelEx64_ev.sys`、`TFsFltX64_ev.sys`、`QMUdisk64_ev.sys`、`QQSysMonX64_EV.sys`、`TSSysKit64_EV.sys`、`QQPCHW-x64_ev.sys` 均在运行（另有 WeGame、AntiCheatExpert 已安装）；腾讯网游加速组件与 WSL2 冲突有公开案例（microsoft/WSL #4177）。
+- 尝试停止驱动：TAOAccelerator、Tsnethlpx64 已停止；QQPCMgr 有自我保护，`QQPCRTP` 无法结束，`QMUdisk/QQSysMonX64/TAOKernelDriver` 无法停止，修改 `TAOKernelDriver` 注册表 Start 被拒绝访问。需用户在腾讯电脑管家中退出/关闭自我保护或临时卸载后复测。
+- **下一步**：用户手动关闭/退出腾讯电脑管家（或临时卸载）并重启 → 复测 AF_HYPERV → 若恢复，继续安装 WSL 发行版并切回 Docker Desktop WSL2 后端验证 hello-world。
+
+---
+
 ## 2026-12-15 · 功能重置后 AF_HYPERV 仍失败，环境方案待用户选择
 
 - 第 2 次重启后复测：`HypervisorPresent=True`，Winsock 目录 14 条含 `Hyper-V RAW`，`vmbus\Parameters\Winsock\HelperDllName` 正常，但 PowerShell 创建 AF_HYPERV Socket 仍报 `WSAEAFNOSUPPORT`；WSL2 / Docker 容器仍无法启动。功能卸载重装未解决。
