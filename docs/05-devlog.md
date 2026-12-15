@@ -6,6 +6,17 @@
 
 ---
 
+## 2026-12-15 · WSL 创建 VM 报 0x8007273f，已执行 Winsock 重置待重启
+
+- **状态**：第二次重启后 `HypervisorPresent=True`、`RebootPending=False`，Hyper-V 已正常加载；但 WSL 创建虚拟机仍失败。
+- **错误**：`Wsl/Service/RegisterDistro/CreateVm/0x8007273f`（“使用了与请求的协议不兼容的地址”）；Docker Desktop 的 WSL2 后端导入 `docker-desktop` 发行版时同样报错，并弹出 “There was a problem with WSL” 对话框。
+- **诊断**：用 PowerShell 直接创建 AF_HYPERV（AddressFamily 34）Socket 同样失败，说明是 Windows 的 Hyper-V Socket 子系统问题，不是 Docker 或项目代码问题。`hvhost` 已启动、`vmcompute`/`hns`/`hvsocketcontrol` 驱动均正常，问题依旧。
+- **处理**：停止 Docker Desktop，执行 `netsh winsock reset`（成功重置 Winsock 目录）；该操作需要重启后生效。重启前 AF_HYPERV Socket 仍失败，属预期。
+- **下一步**：重启 → 复测 AF_HYPERV Socket → 启动 Docker Desktop；若仍失败，再按 WSL 官方建议禁用/重启/重新启用 VirtualMachinePlatform 与 Hyper-V，或考虑 Windows 就地修复；Docker 侧可评估 Docker VMM 后端作为备选。
+- **GitHub**：本地文档已推送；最新提交见仓库。
+
+---
+
 ## 2026-12-15 · Docker Desktop 已安装，等待第二次重启生效
 
 - **WSL2**：重启后 `wsl --version` 为 3.0.5.0，内核 6.18.58.1-1，默认版本 2；WSL、虚拟机平台、Hyper-V 相关功能均已启用。
