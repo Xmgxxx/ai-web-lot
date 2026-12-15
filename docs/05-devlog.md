@@ -6,6 +6,19 @@
 
 ---
 
+## 2026-12-15 · 根因定位：Hyper-V RAW / vmbus 注册缺失，已修复待重启
+
+- **Docker Desktop 已以 Docker VMM 后端运行**：`settings-store.json` 设 `EngineTypeWindows=docker-vmm` 后引擎启动成功（Server 29.10.1，Compose v5.8.1）；资源限制 `MemoryMiB=6144`、`Cpus=6`（`docker info` 显示 6 GB / 6 核）；`daemon.json` 配置镜像加速（`docker.m.daocloud.io`、`docker.1ms.run`、`docker.xuanyuan.me`），`OverrideProxyExclude` 排除镜像域名；重启后 Clash Verge 未自启，已手动启动以恢复本机网络代理。
+- **容器启动问题**：`docker run hello-world` 镜像拉取成功，但容器停在 `Created`、`docker start` 挂起；`docker desktop logs` 显示 `grpcfuse fileserver: listening on vsock:4099: An address incompatible with the requested protocol was used.`，根因仍是 AF_HYPERV Socket 不可用（WSL 与 Docker VMM 均依赖它）。
+- **排查与修复**：
+  - 启用 `HypervisorPlatform`（Windows Hypervisor Platform）；`sfc /scannow` 与 `DISM /RestoreHealth` 完成，修复了部分系统文件，但未解决 AF_HYPERV。
+  - 发现 `HKLM\SYSTEM\CurrentControlSet\Services\Winsock2\Parameters\Protocol_Catalog9` 缺少“Hyper-V RAW”提供程序条目（`netsh winsock reset` 后从 14 条变 13 条，旧目录备份在 `Protocol_Catalog_Before_Reset`）。已将重置后的目录备份到 `D:\Docker\setup\winsock-Protocol_Catalog9-after-reset.reg`，并把 `Protocol_Catalog_Before_Reset` 复制回 `Protocol_Catalog9`（14 条，含 `Hyper-V RAW`）。
+  - 发现 `HKLM\SYSTEM\CurrentControlSet\Services\vmbus` 整个注册表键缺失，导致 mswsock 无法读取 `Parameters\Winsock\HelperDllName`（应加载 `wshhyperv.dll`）。已创建 `HKLM\SYSTEM\CurrentControlSet\Services\vmbus\Parameters\Winsock\HelperDllName = %SystemRoot%\System32\wshhyperv.dll`（REG_EXPAND_SZ）。
+  - 参考：microsoft/WSL issues #41527、#13714、#42414；#41527 类似案例与注册表/Winsock 配置损坏有关。
+- **待办**：重启使 Winsock 目录与 HelperDllName 生效 → 复测 AF_HYPERV Socket → 启动 Docker Desktop → 运行 hello-world 验证容器启动 → 确认 Docker 数据盘位置 → 完成环境验收；若仍失败，下一步禁用/重启/重新启用 VirtualMachinePlatform 与 Hyper-V，或修复安装 Windows。
+
+---
+
 ## 2026-12-15 · WSL 创建 VM 报 0x8007273f，已执行 Winsock 重置待重启
 
 - **状态**：第二次重启后 `HypervisorPresent=True`、`RebootPending=False`，Hyper-V 已正常加载；但 WSL 创建虚拟机仍失败。

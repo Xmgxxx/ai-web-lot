@@ -213,7 +213,7 @@ MVP（v1.0）要跑通的闭环：
 | 实时推送 | FastAPI WebSocket | 浏览器不直连 MQTT；由后端统一鉴权和过滤 |
 | 缓存 | MVP 不引入 Redis | 单进程内存在线状态与 WebSocket 连接；多实例时再加 Redis |
 | 文件存储 | MVP 用本地目录/数据卷 | 以后有固件、图片需求再上 MinIO 或云 OSS |
-| 容器 | Docker Desktop + WSL2 + Docker Compose | 开发、局域网、云服务器使用同一套编排文件 |
+| 容器 | Docker Desktop + Docker Compose（本机改用 Docker VMM 后端；WSL2 已安装，但因本机 AF_HYPERV Socket 系统异常无法创建 VM） | 开发、局域网、云服务器使用同一套编排文件 |
 | 开发辅助 | VS Code、MQTTX（可选）、DBeaver（可选）、ruff、pytest、ESLint、vue-tsc | 均为可选/轻量工具 |
 
 **为什么不是其他选择？**
@@ -417,7 +417,7 @@ pending ──发布成功──▶ sent ──收到成功回执或上报值已
 | 反向代理 | Nginx `:80` → `web` 静态资源 + `/api`、`/ws` 代理到 `api:8000` |
 | 仅本机可访问 | EMQX 仪表盘 `127.0.0.1:18083`、PostgreSQL `127.0.0.1:5432`（调试时可用端口转发） |
 | Windows 设置 | 关闭睡眠、接通电源时永不睡眠；Docker Desktop 开机自启；容器 `restart: unless-stopped`；数据卷放在 D/E 盘 |
-| WSL2 资源限制 | 通过 `%USERPROFILE%\.wslconfig` 限制内存（如 8 GB）与 CPU（如 6 核），给 Windows、浏览器和开发工具留足资源 |
+| Docker 资源限制 | Docker Desktop 的 `settings-store.json` 设置 `MemoryMiB=6144`（6 GB）、`Cpus=6`，给 Windows、浏览器和开发工具留足资源；`.wslconfig` 已限制 WSL2 为 8 GB / 6 核备查 |
 | 升级 | `git pull` → 重新构建镜像 → `docker compose up -d`（数据库迁移自动/按步骤执行）→ 更新 CHANGELOG 与开发日志 |
 
 ### 7.3 后期迁云（同一套镜像与编排，基本不改代码）
