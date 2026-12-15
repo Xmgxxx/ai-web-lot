@@ -6,6 +6,15 @@
 
 ---
 
+## 2026-12-15 · 功能重置后 AF_HYPERV 仍失败，环境方案待用户选择
+
+- 第 2 次重启后复测：`HypervisorPresent=True`，Winsock 目录 14 条含 `Hyper-V RAW`，`vmbus\Parameters\Winsock\HelperDllName` 正常，但 PowerShell 创建 AF_HYPERV Socket 仍报 `WSAEAFNOSUPPORT`；WSL2 / Docker 容器仍无法启动。功能卸载重装未解决。
+- **与代理无关**：AF_HYPERV Socket 创建在本机内核完成，不经过 TCP/IP、DNS 或代理；Clash 未运行时同样失败。
+- 另确认：Clash Verge 当前为“直连”模式 + DIRECT 代理组 + TUN 虚拟网卡，所有流量不经代理节点；这解释了此前直接访问 GitHub / Docker Hub 超时，但不影响 WSL/Docker 的失败。Docker 已配国内镜像源（daocloud / 1ms / xuanyuan），hello-world 镜像可拉取。
+- **待用户选择**：A. Windows 就地修复安装（保留文件与应用，推荐，需匹配的 Windows 10 企业版 22H2 ISO）；B. Hyper-V Linux 虚拟机 + Docker Engine（绕开 WSL/AF_HYPERV，维护多一层 VM）；C. Windows 原生部署（不用 Docker/WSL，和未来云环境有差异，不推荐）。
+
+---
+
 ## 2026-12-15 · 虚拟化功能重置（第 2 步：已重新启用，待重启）
 
 - 第 1 次重启后确认 `HypervisorPlatform`、`VirtualMachinePlatform`、`Microsoft-Hyper-V-All` 均为 Disabled。
