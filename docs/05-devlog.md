@@ -6,6 +6,16 @@
 
 ---
 
+## 2026-12-15 · 卸载腾讯电脑管家并重启后 AF_HYPERV 仍失败
+
+- 已通过自带卸载程序卸载腾讯电脑管家并重启；确认 QQPC/Uninst 进程、服务、驱动、安装目录与卸载项均已清除。
+- 重启后复测：`HypervisorPresent=True`，**AF_HYPERV Socket 仍报 WSAEAFNOSUPPORT** → 排除腾讯电脑管家/TAO 加速驱动导致。用户可按需重新安装电脑管家。
+- 补充核对：`HKLM\SYSTEM\CurrentControlSet\Services\Winsock\Parameters\Transports` = REG_MULTI_SZ（Tcpip, Tcpip6, afunix, Psched, vmbus, RFCOMM，含 vmbus）；Winsock 目录 14 条；HelperDllName 正常；当前无非微软网络过滤类内核驱动（仅硬件/OrayVGC/ViGEmBus/Nahimic 等）。
+- **结论**：Windows 本机 AF_HYPERV/Hyper-V Socket 系统级故障，常规手段（注册表修复、功能重装、SFC/DISM、Winsock 重置、移除第三方安全/加速驱动）均未修复；WSL2 与 Docker Desktop（WSL2 后端及 Docker VMM 后端的 vsock 文件服务）都依赖它，继续尝试收益很低。
+- **待用户选择**：A. Windows 就地修复安装（保留文件与应用，需匹配 ISO，推荐用于保留原 WSL2+Docker Desktop 方案）；B. Hyper-V Linux 虚拟机 + Docker Engine（不动系统，Hyper-V 可用，需多维护一层 VM）；C. Windows 原生部署（不启用 Hyper-V，对 CF/ACE 最省心，但与未来云容器环境有差异）。
+
+---
+
 ## 2026-12-15 · 已临时卸载腾讯电脑管家，待重启验证 AF_HYPERV
 
 - 用户授权临时卸载腾讯电脑管家（不影响 CF 的 ACE 反作弊组件）。
