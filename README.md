@@ -17,8 +17,8 @@
 
 - [x] 初版方案与本地文档基线
 - [x] 路线确认（A 自研）与设备/网络条件确认（见方案 v0.2）
-- [ ] Docker Desktop + WSL2 安装决定
-- [ ] GitHub 仓库名确认与首次推送
+- [x] Docker Desktop + WSL2 安装（已装到 D 盘，等待最后一次重启生效）
+- [x] GitHub 仓库确认与首次推送（`Xmgxxx/ai-web-lot`）
 - [ ] M0 方案与地基（Docker、编排骨架）
 - [ ] M1 账号与权限
 - [ ] M2 产品、物模型与设备接入

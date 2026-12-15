@@ -6,6 +6,16 @@
 
 ---
 
+## 2026-12-15 · Docker Desktop 已安装，等待第二次重启生效
+
+- **WSL2**：重启后 `wsl --version` 为 3.0.5.0，内核 6.18.58.1-1，默认版本 2；WSL、虚拟机平台、Hyper-V 相关功能均已启用。
+- **Docker Desktop**：安装包以 all-users 模式静默安装到 `D:\Docker\Docker`，数据根目录指定为 `D:\Docker\wsl`，安装退出码 0；已启动 Docker Desktop。
+- **当前阻塞**：Docker 引擎启动失败，日志报 `HCS_E_HYPERV_NOT_INSTALLED`；检查到 `HypervisorPresent=False`，且 `HKLM:\...\Component Based Servicing\RebootPending = True`。说明 Hyper-V 虚拟机监控程序组件仍需**再重启一次**才能加载。
+- **GitHub**：SSH 公钥已由用户添加到 GitHub，`ssh -T git@github.com` 认证成功；已推送 `main` 分支到 `https://github.com/Xmgxxx/ai-web-lot`（3 个提交：`bf0dc30`、`af3ba0e`、`e2bc7de`），GitHub API 已确认提交者都是 `Xmgxxx`。
+- **待办**：再重启一次 → 确认 `HypervisorPresent=True` → 启动 Docker Desktop，等待引擎 → 验证 `docker version` / `docker compose version` / 拉取测试镜像 → 若 WSL 数据盘导入成功，检查 `D:\Docker\wsl` → 完成 M0 环境验收。
+
+---
+
 ## 2026-12-15 · M0 环境准备：启用 WSL2、准备 Docker Desktop 安装（待重启）
 
 - **用户决定**：同意安装 Docker Desktop + WSL2，安装/数据放 D 盘；GitHub 仓库沿用 `Xmgxxx/ai-web-lot`；提交身份改为 GitHub 身份。
