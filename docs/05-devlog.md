@@ -6,6 +6,26 @@
 
 ---
 
+## 2026-12-15 · M0 环境准备：启用 WSL2、准备 Docker Desktop 安装（待重启）
+
+- **用户决定**：同意安装 Docker Desktop + WSL2，安装/数据放 D 盘；GitHub 仓库沿用 `Xmgxxx/ai-web-lot`；提交身份改为 GitHub 身份。
+- **WSL2 准备**：
+  - 通过 DISM 启用 `Microsoft-Windows-Subsystem-Linux` 与 `VirtualMachinePlatform`（退出码 3010，需重启生效）；未启用 Hyper-V。
+  - 通过 winget 下载 WSL 3.0.5 MSIX 到 `D:\Docker\setup` 并 `Add-AppxPackage` 安装成功（重启后 `wsl --version` 应显示 3.0.5）。
+  - 写入 `%USERPROFILE%\.wslconfig`：memory=8GB、processors=6、swap=4GB。
+- **Docker Desktop 准备**：
+  - winget 下载 Docker Desktop 4.102.0 安装包到 `D:\Docker\setup\Docker Desktop_4.102.0_Machine_X64_exe_en-US.exe`（已校验哈希）；尚未执行安装，待重启后进行。
+  - 计划安装命令：`install --quiet --accept-license --backend=wsl-2 --installation-dir=D:\Docker\Docker --wsl-default-data-root=D:\Docker\wsl --always-run-service --no-windows-containers`。
+  - 已建目录：`D:\Docker\setup`、`D:\Docker\Docker`、`D:\Docker\wsl`。
+  - 说明：WSL 系统组件（MSIX）由 Windows 安装在 C 盘 `C:\Program Files\WindowsApps`，无法改盘；Docker Desktop 程序与 Docker 数据盘放 D 盘。
+- **Git / GitHub**：
+  - 仅本仓库设置 `user.name=Xmgxxx`、`user.email=63337870+Xmgxxx@users.noreply.github.com`；用 `git filter-branch` 重写已有两次提交的作者/提交者；全局 Gitee 身份与配置保持不变。
+  - 添加远端 `origin`，使用 SSH 地址 `git@github.com:Xmgxxx/ai-web-lot.git`；生成专用 ed25519 密钥 `~/.ssh/id_ed25519_github`，`~/.ssh/config` 将 `github.com` 指向 `ssh.github.com:443`（本机直连 `github.com` HTTPS TLS 握手失败，而 443 端口 TCP 可达）。公钥待用户在 GitHub 添加后推送；当前 SSH 测试返回 `Permission denied (publickey)`（预期）。
+  - 重写后的历史提交：`bf0dc30`（初版方案）、`af3ba0e`（方案 v0.2）。
+- **待办**：用户保存工作并重启电脑 → 验证 WSL 3.0.5 → 安装 Docker Desktop 到 D 盘 → 启动并验证 `docker version` / `docker compose version` → 用户添加 SSH 公钥后 `git push -u origin main` → 进入 M0 编排骨架。
+
+---
+
 ## 2026-12-15 · 方案确认与接入准备（v0.2）
 
 - **阶段**：M0 方案阶段（待 Docker 安装决定）。
