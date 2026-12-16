@@ -6,6 +6,15 @@
 
 ---
 
+## 2026-12-16 · 应用户要求关闭本机虚拟化（缓解发热）
+
+- 用户反馈电脑偶发升温，要求先关闭虚拟化。检查发现当前无 Docker/WSL 虚拟机在运行（仅 com.docker.service、wslservice 空闲进程），VBS 状态为运行中，`hypervisorlaunchtype=Auto`。
+- 已执行：停止 Docker Desktop（未运行）与 `wsl --shutdown`；`bcdedit /set hypervisorlaunchtype off`；DISM 禁用 `HypervisorPlatform`、`VirtualMachinePlatform`、`Microsoft-Hyper-V-All`（退出码 0/0/3010）；保留 `Microsoft-Windows-Subsystem-Linux` 功能开关、WSL 包与 Docker Desktop 安装，数据和代码不受影响。
+- 当前状态：三个虚拟化相关功能 Disabled，`hypervisorlaunchtype=Off`，`RebootPending=True`；需重启后生效。重启后应满足：`HypervisorPresent=False`、VBS 不再运行；WSL2/Docker Desktop 暂不可用，CF 的 ACE 环境兼容性相应更好。日后需要恢复虚拟化时：重新启用这三个功能并 `bcdedit /set hypervisorlaunchtype auto`。
+- **附带观察**：关闭前 CPU 占用最高的是 Windows Defender（MsMpEng）与 OpenCode 本身，虚拟化处于空闲状态；空闲时虚拟化本身不太可能是主要发热源，若重启后仍发热，需进一步排查 CPU 占用、电源计划、散热灰尘/硅脂与电池健康。
+
+---
+
 ## 2026-12-15 · 卸载腾讯电脑管家并重启后 AF_HYPERV 仍失败
 
 - 已通过自带卸载程序卸载腾讯电脑管家并重启；确认 QQPC/Uninst 进程、服务、驱动、安装目录与卸载项均已清除。
